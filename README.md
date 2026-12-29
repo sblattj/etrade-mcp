@@ -275,7 +275,7 @@ Four runtime dependencies: `@modelcontextprotocol/sdk`, `oauth-1.0a`, `zod`, `do
 no external service beyond E\*TRADE's own API.
 
 The published MCP server (`dist/mcp.js`) is a single self-contained file with those inlined, which
-cuts its idle memory by about a quarter on Node. Their licenses are in
+lowers its idle memory on Node (about 42 MB to 31 MB of macOS physical footprint). Their licenses are in
 `dist/THIRD-PARTY-LICENSES.txt`. The other CLIs and the library entry point still load them from
 `node_modules`.
 

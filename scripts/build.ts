@@ -4,7 +4,7 @@
  *
  * Bundles every CLI entrypoint + the library barrel with Bun.build (target: "node", format:
  * "esm"). The MCP server (dist/mcp.js) is one self-contained, minified file: every dependency is
- * inlined, so an idle server loads one module instead of a few hundred and uses about a quarter
+ * inlined, so an idle server loads one module instead of a few hundred and uses noticeably
  * less memory. The other entrypoints leave the runtime deps (@modelcontextprotocol/sdk,
  * oauth-1.0a, zod, dotenv) external, so they resolve from the consumer's node_modules. All entrypoints live
  * directly in src/, so Bun.build's shared-root output naming lands flat at dist/<name>.js — never
@@ -88,6 +88,10 @@ const SHEBANG_RE = /^#!.*\n/;
 const NODE_SHEBANG = "#!/usr/bin/env node\n";
 
 async function main() {
+	// The folder is wiped, so a folder given on the command line must be new, empty or dist/ itself.
+	if (DIST !== resolve(ROOT, "dist") && existsSync(DIST) && readdirSync(DIST).length > 0) {
+		throw new Error(`refusing to overwrite ${DIST}: it is not empty`);
+	}
 	rmSync(DIST, { recursive: true, force: true });
 	mkdirSync(DIST, { recursive: true });
 
