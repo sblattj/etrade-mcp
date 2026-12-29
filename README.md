@@ -274,6 +274,11 @@ is and isn't included.
 Four runtime dependencies: `@modelcontextprotocol/sdk`, `oauth-1.0a`, `zod`, `dotenv`. No database,
 no external service beyond E\*TRADE's own API.
 
+The published MCP server (`dist/mcp.js`) is a single self-contained file with those inlined, which
+cuts its idle memory by about a quarter on Node. Their licenses are in
+`dist/THIRD-PARTY-LICENSES.txt`. The other CLIs and the library entry point still load them from
+`node_modules`.
+
 ## License
 
 [MIT](LICENSE) © 2026 Stephen Blatt

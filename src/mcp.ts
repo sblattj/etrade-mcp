@@ -6,7 +6,7 @@ import dotenv from "dotenv";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
-import { loadEnv } from "./env.js";
+import { loadEnv, type EtradeConfig } from "./env.js";
 import { readToken, isTokenExpired, type StoredToken } from "./tokens.js";
 import { createClient, type EtradeClient } from "./client.js";
 import { registerListAccounts } from "./tools/list-accounts.js";
@@ -64,7 +64,15 @@ if (process.argv.includes("--version") || process.argv.includes("-v")) {
 // anything dotenv loads.
 dotenv.config();
 
-const cfg = loadEnv(process.env);
+// Caught here because an uncaught throw makes Node print the throwing source line first, which in
+// the published one-file build is a wall of minified code.
+let cfg: EtradeConfig;
+try {
+  cfg = loadEnv(process.env);
+} catch (err) {
+  console.error(`[etrade-mcp] ${(err as Error).message}`);
+  process.exit(1);
+}
 
 // Cached client + token, invalidated on token-file mtime change.
 let cachedToken: StoredToken | null = null;
