@@ -36,24 +36,27 @@ async function converse(runtime: string) {
     stdout: "pipe",
     stderr: "ignore",
   });
-  child.stdin.write(messages.map((m) => `${JSON.stringify({ jsonrpc: "2.0", ...m })}\n`).join(""));
-  child.stdin.flush();
-  const decoder = new TextDecoder();
   const replies = new Map<number, any>();
-  let buffer = "";
-  const reader = child.stdout.getReader();
-  while (replies.size < 4) {
-    const { value: chunk, done } = await reader.read();
-    if (done) throw new Error(`server exited after ${replies.size} replies`);
-    buffer += decoder.decode(chunk, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      const message = JSON.parse(line);
-      replies.set(message.id, message.result);
+  try {
+    child.stdin.write(messages.map((m) => `${JSON.stringify({ jsonrpc: "2.0", ...m })}\n`).join(""));
+    child.stdin.flush();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    const reader = child.stdout.getReader();
+    while (replies.size < 4) {
+      const { value: chunk, done } = await reader.read();
+      if (done) throw new Error(`server exited after ${replies.size} replies`);
+      buffer += decoder.decode(chunk, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const message = JSON.parse(line);
+        replies.set(message.id, message.result);
+      }
     }
+  } finally {
+    child.kill();
   }
-  child.kill();
   return replies;
 }
 
